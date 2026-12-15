@@ -1,60 +1,60 @@
-//
-//  ViewController.swift
-//  Picture-In-Picture
-//
-//  Created by Tony Coconate on 12/20/23.
-//
-
 import Cocoa
 import SafariServices
 import WebKit
 
-let extensionBundleIdentifier = "com.tonycoco.Picture-In-Picture.Extension"
+private let extensionBundleIdentifier = "com.tonycoco.Picture-In-Picture.Extension"
 
-class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHandler {
+class ViewController: NSViewController, WKNavigationDelegate {
   @IBOutlet var webView: WKWebView!
 
   override func viewDidLoad() {
     super.viewDidLoad()
 
-    self.webView.navigationDelegate = self
+    webView.navigationDelegate = self
+    webView.configuration.userContentController.add(SettingsHandler(), name: "controller")
 
-    self.webView.configuration.userContentController.add(self, name: "controller")
-
-    self.webView.loadFileURL(
-      Bundle.main.url(forResource: "Main", withExtension: "html")!,
-      allowingReadAccessTo: Bundle.main.resourceURL!)
+    guard let page = Bundle.main.url(forResource: "Main", withExtension: "html"),
+          let resources = Bundle.main.resourceURL else {
+      webView.loadHTMLString("<p>Unable to load setup instructions. Please reinstall Picture-In-Picture.</p>", baseURL: nil)
+      return
+    }
+    webView.loadFileURL(page, allowingReadAccessTo: resources)
   }
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    guard webView.url?.isFileURL == true else { return }
     SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: extensionBundleIdentifier) {
-      (state, error) in
-      guard let state = state, error == nil else {
-        // Insert code to inform the user that something went wrong.
-        return
-      }
-
+      state, error in
       DispatchQueue.main.async {
+        let enabled = state.map { String($0.isEnabled) } ?? "null"
         if #available(macOS 13, *) {
-          webView.evaluateJavaScript("show(\(state.isEnabled), true)")
+          webView.evaluateJavaScript("show(\(enabled), true)")
         } else {
-          webView.evaluateJavaScript("show(\(state.isEnabled), false)")
+          webView.evaluateJavaScript("show(\(enabled), false)")
+        }
+        if let error {
+          NSApplication.shared.presentError(error)
         }
       }
     }
   }
+}
 
+// WKUserContentController retains its handler. Keep it independent of the view.
+private final class SettingsHandler: NSObject, WKScriptMessageHandler {
   func userContentController(
     _ userContentController: WKUserContentController, didReceive message: WKScriptMessage
   ) {
-    if message.body as! String != "open-preferences" {
-      return
-    }
+    guard message.body as? String == "open-preferences" else { return }
 
     SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) {
       error in
       DispatchQueue.main.async {
-        NSApplication.shared.terminate(nil)
+        if let error {
+          NSApplication.shared.presentError(error)
+        } else {
+          NSApplication.shared.terminate(nil)
+        }
       }
     }
   }

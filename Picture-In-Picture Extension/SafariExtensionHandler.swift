@@ -1,67 +1,58 @@
 import SafariServices
 
-class StateManager {
-  static let shared = StateManager()
-
-  private init() {}
-
-  var videosFound: [SFSafariPage: Int] = [:]
-
-  func updateVideosCount(for page: SFSafariPage, count: Int) {
-    DispatchQueue.main.async {
-      self.videosFound[page] = count
-    }
-  }
-
-  func removePage(_ page: SFSafariPage) {
-    DispatchQueue.main.async {
-      self.videosFound.removeValue(forKey: page)
-    }
-  }
-}
-
 class SafariExtensionHandler: SFSafariExtensionHandler {
+  // Safari can create multiple handlers. Access shared state only on the main queue.
+  private static var pagesWithVideos = Set<SFSafariPage>()
+
   override func messageReceived(
     withName messageName: String,
     from page: SFSafariPage,
     userInfo: [String: Any]?
   ) {
+    let available: Bool
     switch messageName {
     case "videosChanged":
-      guard let count = userInfo?["count"] as? Int else { return }
-      StateManager.shared.updateVideosCount(for: page, count: count)
-      SFSafariApplication.setToolbarItemsNeedUpdate()
+      guard let value = userInfo?["available"] as? Bool else { return }
+      available = value
     case "pageUnloaded":
-      StateManager.shared.removePage(page)
+      available = false
     default:
-      break
+      return
+    }
+
+    DispatchQueue.main.async {
+      let changed = available
+        ? Self.pagesWithVideos.insert(page).inserted
+        : Self.pagesWithVideos.remove(page) != nil
+      if changed {
+        SFSafariApplication.setToolbarItemsNeedUpdate()
+      }
     }
   }
 
   override func toolbarItemClicked(in window: SFSafariWindow) {
-    getActivePage { page in
-      guard let page = page else { return }
-      page.dispatchMessageToScript(withName: "toolbarItemClicked")
+    getActivePage(in: window) { page in
+      page?.dispatchMessageToScript(withName: "toolbarItemClicked")
     }
   }
 
   override func validateToolbarItem(
-    in window: SFSafariWindow, validationHandler: @escaping ((Bool, String) -> Void)
+    in window: SFSafariWindow, validationHandler: @escaping (Bool, String) -> Void
   ) {
-    getActivePage {
-      guard let page = $0 else {
-        validationHandler(false, "")
-        return
+    getActivePage(in: window) { page in
+      DispatchQueue.main.async {
+        validationHandler(page.map { Self.pagesWithVideos.contains($0) } ?? false, "")
       }
-
-      let videosFound = StateManager.shared.videosFound[page] ?? 0
-      validationHandler(videosFound > 0, "")
     }
   }
 
-  func getActivePage(completionHandler: @escaping (SFSafariPage?) -> Void) {
-    SFSafariApplication.getActiveWindow {
-      $0?.getActiveTab { $0?.getActivePage(completionHandler: completionHandler) }
+  private func getActivePage(in window: SFSafariWindow, completion: @escaping (SFSafariPage?) -> Void) {
+    window.getActiveTab { tab in
+      guard let tab else {
+        completion(nil)
+        return
+      }
+      tab.getActivePage(completionHandler: completion)
     }
   }
 }
