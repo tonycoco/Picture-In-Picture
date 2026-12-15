@@ -8,10 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		F8811FBA2B33472600E7BA68 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8811FB92B33472600E7BA68 /* AppDelegate.swift */; };
-		F8811FBE2B33472600E7BA68 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = F8811FBC2B33472600E7BA68 /* Main.html */; };
-		F8811FC02B33472600E7BA68 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = F8811FBF2B33472600E7BA68 /* Icon.png */; };
-		F8811FC22B33472600E7BA68 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = F8811FC12B33472600E7BA68 /* Style.css */; };
-		F8811FC42B33472600E7BA68 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = F8811FC32B33472600E7BA68 /* Script.js */; };
 		F8811FC62B33472600E7BA68 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8811FC52B33472600E7BA68 /* ViewController.swift */; };
 		F8811FC92B33472600E7BA68 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F8811FC72B33472600E7BA68 /* Main.storyboard */; };
 		F8811FCB2B33472700E7BA68 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F8811FCA2B33472700E7BA68 /* Assets.xcassets */; };
@@ -48,10 +44,6 @@
 /* Begin PBXFileReference section */
 		F8811FB62B33472600E7BA68 /* Picture-In-Picture.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Picture-In-Picture.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F8811FB92B33472600E7BA68 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		F8811FBD2B33472600E7BA68 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = ../Base.lproj/Main.html; sourceTree = "<group>"; };
-		F8811FBF2B33472600E7BA68 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
-		F8811FC12B33472600E7BA68 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
-		F8811FC32B33472600E7BA68 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
 		F8811FC52B33472600E7BA68 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		F8811FC82B33472600E7BA68 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		F8811FCA2B33472700E7BA68 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -108,20 +100,8 @@
 				F8811FC72B33472600E7BA68 /* Main.storyboard */,
 				F8811FCA2B33472700E7BA68 /* Assets.xcassets */,
 				F8811FCD2B33472700E7BA68 /* Picture-In-Picture.entitlements */,
-				F8811FBB2B33472600E7BA68 /* Resources */,
 			);
 			path = "Picture-In-Picture";
-			sourceTree = "<group>";
-		};
-		F8811FBB2B33472600E7BA68 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				F8811FBC2B33472600E7BA68 /* Main.html */,
-				F8811FBF2B33472600E7BA68 /* Icon.png */,
-				F8811FC12B33472600E7BA68 /* Style.css */,
-				F8811FC32B33472600E7BA68 /* Script.js */,
-			);
-			path = Resources;
 			sourceTree = "<group>";
 		};
 		F8811FD62B33472700E7BA68 /* Picture-In-Picture Extension */ = {
@@ -225,12 +205,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F8811FC02B33472600E7BA68 /* Icon.png in Resources */,
 				F8811FC92B33472600E7BA68 /* Main.storyboard in Resources */,
-				F8811FC42B33472600E7BA68 /* Script.js in Resources */,
-				F8811FBE2B33472600E7BA68 /* Main.html in Resources */,
 				F8811FCB2B33472700E7BA68 /* Assets.xcassets in Resources */,
-				F8811FC22B33472600E7BA68 /* Style.css in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,14 +250,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		F8811FBC2B33472600E7BA68 /* Main.html */ = {
-			isa = PBXVariantGroup;
-			children = (
-				F8811FBD2B33472600E7BA68 /* Base */,
-			);
-			name = Main.html;
-			sourceTree = "<group>";
-		};
 		F8811FC72B33472600E7BA68 /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -476,7 +444,6 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Picture-In-Picture/Picture-In-Picture.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -497,8 +464,6 @@
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
-					"-framework",
-					WebKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tonycoco.Picture-In-Picture";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -512,7 +477,6 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Picture-In-Picture/Picture-In-Picture.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -533,8 +497,6 @@
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
-					"-framework",
-					WebKit,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tonycoco.Picture-In-Picture";
 				PRODUCT_NAME = "$(TARGET_NAME)";

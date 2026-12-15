@@ -24,7 +24,7 @@
 			<key>Image</key>
 			<string>ToolbarItemIcon.pdf</string>
 			<key>Label</key>
-			<string>Picture-In-Picture</string>
+			<string>Picture in Picture</string>
 		</dict>
 		<key>SFSafariWebsiteAccess</key>
 		<dict>
@@ -33,6 +33,6 @@
 		</dict>
 	</dict>
 	<key>NSHumanReadableDescription</key>
-	<string>Toggle any HTML video's presentation mode from inline to picture-in-picture.</string>
+	<string>Click the toolbar button to float a video above other windows. Click again to return it to the page.</string>
 </dict>
 </plist>
