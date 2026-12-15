@@ -1,14 +1,37 @@
 import SafariServices
 
+struct VideoAvailability<Page: Hashable> {
+  private var frames: [Page: Set<String>] = [:]
+
+  func hasVideo(on page: Page) -> Bool {
+    frames[page] != nil
+  }
+
+  // Return true only when the first player appears or the last one disappears.
+  mutating func update(page: Page, frameID: String, available: Bool) -> Bool {
+    let previous = hasVideo(on: page)
+    if available {
+      frames[page, default: []].insert(frameID)
+    } else {
+      frames[page]?.remove(frameID)
+      if frames[page]?.isEmpty == true {
+        frames.removeValue(forKey: page)
+      }
+    }
+    return previous != hasVideo(on: page)
+  }
+}
+
 class SafariExtensionHandler: SFSafariExtensionHandler {
   // Safari can create multiple handlers. Access shared state only on the main queue.
-  private static var pagesWithVideos = Set<SFSafariPage>()
+  private static var videos = VideoAvailability<SFSafariPage>()
 
   override func messageReceived(
     withName messageName: String,
     from page: SFSafariPage,
     userInfo: [String: Any]?
   ) {
+    guard let frameID = userInfo?["frameID"] as? String else { return }
     let available: Bool
     switch messageName {
     case "videosChanged":
@@ -21,9 +44,7 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
     }
 
     DispatchQueue.main.async {
-      let changed = available
-        ? Self.pagesWithVideos.insert(page).inserted
-        : Self.pagesWithVideos.remove(page) != nil
+      let changed = Self.videos.update(page: page, frameID: frameID, available: available)
       if changed {
         SFSafariApplication.setToolbarItemsNeedUpdate()
       }
@@ -41,7 +62,7 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
   ) {
     getActivePage(in: window) { page in
       DispatchQueue.main.async {
-        validationHandler(page.map { Self.pagesWithVideos.contains($0) } ?? false, "")
+        validationHandler(page.map { Self.videos.hasVideo(on: $0) } ?? false, "")
       }
     }
   }

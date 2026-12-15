@@ -13,5 +13,8 @@ jobs:
         with:
           node-version: 24
       - run: node --test Tests/*.test.js
+      - run: |
+          swiftc "Picture-In-Picture Extension/SafariExtensionHandler.swift" Tests/VideoAvailabilityTests.swift -o "$RUNNER_TEMP/availability-tests"
+          "$RUNNER_TEMP/availability-tests"
       - run: node --check Picture-In-Picture/Resources/Script.js
       - run: xcodebuild -scheme Picture-In-Picture -configuration Release -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build

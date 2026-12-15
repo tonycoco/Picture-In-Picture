@@ -23,9 +23,11 @@ function video(options = {}) {
 function page(videos) {
   const events = {};
   const messages = [];
+  const frameIDs = [];
   const timers = new Set();
   let lookups = 0;
   vm.runInNewContext(script, {
+    crypto: require("node:crypto").webcrypto,
     window: {
       innerWidth: 800, innerHeight: 600,
       addEventListener(name, callback) { events[name] = callback; },
@@ -40,7 +42,10 @@ function page(videos) {
     safari: {
       self: { addEventListener(name, callback) { events[name] = callback; } },
       extension: {
-        dispatchMessage(name, data) { messages.push([name, data?.available]); },
+        dispatchMessage(name, data) {
+          frameIDs.push(data.frameID);
+          messages.push([name, data.available]);
+        },
       },
     },
     MutationObserver: class {
@@ -57,7 +62,7 @@ function page(videos) {
     getComputedStyle: () => ({ visibility: "visible", opacity: "1" }),
   });
   return {
-    events, messages, timers,
+    events, messages, timers, frameIDs,
     lookups: () => lookups,
     click() { events.message({ name: "toolbarItemClicked" }); },
     flush() {
@@ -150,4 +155,15 @@ test("ignores unrelated messages, empty pages and offscreen paused players", () 
   videos.push(playing);
   p.events.message({ name: "other" });
   assert.equal(playing.webkitPresentationMode, "inline");
+});
+
+test("each frame reports its own identity through unload and restore", () => {
+  const player = page([video()]);
+  const empty = page([]);
+  player.events.pagehide();
+  player.events.pageshow({ persisted: true });
+  const [id] = player.frameIDs;
+  assert.ok(id);
+  assert.notEqual(id, empty.frameIDs[0]);
+  assert.deepEqual(player.frameIDs, [id, id, id]);
 });

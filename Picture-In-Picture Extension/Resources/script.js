@@ -1,6 +1,8 @@
 (() => {
   const videos = document.getElementsByTagName("video");
   const pipMode = "picture-in-picture";
+  // Safari routes every frame in a tab through the same SFSafariPage.
+  const frameID = crypto.getRandomValues(new Uint32Array(4)).join("-");
   let available;
   let pendingUpdate;
 
@@ -56,7 +58,7 @@
     const next = videos.length > 0;
     if (next === available) return;
     available = next;
-    safari.extension.dispatchMessage("videosChanged", { available });
+    safari.extension.dispatchMessage("videosChanged", { frameID, available });
   }
 
   // Batch DOM churn without waiting for a paint in background tabs.
@@ -80,7 +82,7 @@
     clearTimeout(pendingUpdate);
     pendingUpdate = undefined;
     available = undefined;
-    safari.extension.dispatchMessage("pageUnloaded");
+    safari.extension.dispatchMessage("pageUnloaded", { frameID });
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) start();
