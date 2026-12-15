@@ -1,6 +1,7 @@
-• Picture-in-Picture now prioritizes unmuted playback on pages with multiple videos.
-• You can exit Picture-in-Picture from the toolbar even when the video is paused.
-• The toolbar works more reliably when switching Safari windows or navigating back to a page.
+• The toolbar button stays available when YouTube loads other content alongside a video.
+• On pages with multiple videos, Picture in Picture prioritizes unmuted playback.
+• You can exit Picture in Picture from the toolbar even when playback is paused.
 • Video detection does less work on pages that update frequently.
+• The redesigned setup window shows whether the Safari extension is enabled and how to use it.
 
 This update requires macOS 12 or later.
